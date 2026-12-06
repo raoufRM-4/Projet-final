@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'services/storage_service.dart';
 import 'widgets/app_colors.dart';
 import 'widgets/custom_bottom_nav.dart';
+import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +24,7 @@ return ListenableBuilder(
         return MaterialApp(
           title: 'Vita',
           debugShowCheckedModeBanner: false,
-          themeMode: storage.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          themeMode: storage.profile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.light,
@@ -64,6 +65,10 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final placeholders = [
+      HomeScreen(
+        storage: widget.storage,
+        onReadTipPressed: () => setState(() => _currentIndex = 1),
+      ),
       const Center(child: Text('Écran Accueil')),
       const Center(child: Text('Écran Recherche')),
       const Center(child: Text('Écran Chat')),
