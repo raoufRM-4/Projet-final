@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/add_metric_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/profile_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = StorageService();
@@ -73,6 +74,7 @@ class _MainShellState extends State<MainShell> {
       ),
       SearchScreen(storage: widget.storage),
       ChatScreen(storage: widget.storage),
+      ProfileScreen(storage: widget.storage),
       const Center(child: Text('Écran Accueil')),
       const Center(child: Text('Écran Recherche')),
       const Center(child: Text('Écran Chat')),
