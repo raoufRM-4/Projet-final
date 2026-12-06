@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'services/storage_service.dart';
 import 'widgets/app_colors.dart';
+import 'widgets/custom_bottom_nav.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
