@@ -22,7 +22,7 @@ return ListenableBuilder(
         return MaterialApp(
           title: 'Vita',
           debugShowCheckedModeBanner: false,
-          themeMode: storage.profile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          themeMode: storage.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.light,
