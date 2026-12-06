@@ -4,6 +4,7 @@ import 'widgets/app_colors.dart';
 import 'widgets/custom_bottom_nav.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
+import 'screens/add_metric_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = StorageService();
@@ -82,8 +83,10 @@ class _MainShellState extends State<MainShell> {
         currentIndex: _currentIndex,
         onTabSelected: (index) => setState(() => _currentIndex = index),
         onAddPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Bouton + cliqué !')),
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => AddMetricScreen(storage: widget.storage),
+            ),
           );
         },
       ),

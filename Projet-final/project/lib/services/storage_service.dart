@@ -9,14 +9,36 @@ import '../models/user_profile.dart';
 class StorageService extends ChangeNotifier {
   static const String _keyProfile = "vita_profile";
   static const String _keyArticles = "vita_articles";
+  static const String _keyMetrics = "vita_metrics";
   UserProfile profile =UserProfile();
   List<Article> articles = [];
-
+  List<HealthMetric> metrics = [];
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final profileStr = prefs.getString(_keyProfile);
     if (profileStr != null) {
       profile = UserProfile.fromJson(jsonDecode(profileStr));
+    }
+    final metricsStr = prefs.getString(_keyMetrics);
+    if (metricsStr != null) {
+      final decoded = jsonDecode(metricsStr) as List;
+      metrics = decoded.map((e) => HealthMetric.fromJson(e)).toList();
+    } else {
+      final now = DateTime.now();
+      metrics = [
+        HealthMetric(id: '1', type: 'Poids', value: 72.1, date: now.subtract(const Duration(days: 6)), note: 'Début de semaine'),
+        HealthMetric(id: '2', type: 'Poids', value: 71.6, date: now.subtract(const Duration(days: 5))),
+        HealthMetric(id: '3', type: 'Poids', value: 71.4, date: now.subtract(const Duration(days: 4))),
+        HealthMetric(id: '4', type: 'Poids', value: 71.0, date: now.subtract(const Duration(days: 3))),
+        HealthMetric(id: '5', type: 'Poids', value: 70.9, date: now.subtract(const Duration(days: 2))),
+        HealthMetric(id: '6', type: 'Poids', value: 70.7, date: now.subtract(const Duration(days: 1))),
+        HealthMetric(id: '7', type: 'Poids', value: 70.5, date: now, note: 'Après le sport'),
+        HealthMetric(id: '8', type: 'Tension', value: 118, date: now.subtract(const Duration(days: 2)), note: 'Repos'),
+        HealthMetric(id: '9', type: 'Tension', value: 120, date: now),
+        HealthMetric(id: '10', type: 'Glycémie', value: 0.95, date: now.subtract(const Duration(days: 1)), note: 'À jeun'),
+        HealthMetric(id: '11', type: 'Glycémie', value: 0.92, date: now),
+      ];
+      await _saveMetrics();
     }
     final articlesStr = prefs.getString(_keyArticles);
     if (articlesStr != null) {
@@ -29,7 +51,28 @@ class StorageService extends ChangeNotifier {
 
     notifyListeners();
   }
-  
+  Future<void> addMetric(HealthMetric metric) async {
+    metrics.add(metric);
+    await _saveMetrics();
+    notifyListeners();
+  }
+  Future<void> updateMetric(HealthMetric updated) async {
+    final index = metrics.indexWhere((m) => m.id == updated.id);
+    if (index != -1) {
+      metrics[index] = updated;
+      await _saveMetrics();
+      notifyListeners();
+    }
+  }
+  Future<void> deleteMetric(String id) async {
+    metrics.removeWhere((m) => m.id == id);
+    await _saveMetrics();
+    notifyListeners();
+  }
+  Future<void> _saveMetrics() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyMetrics, jsonEncode(metrics.map((e) => e.toJson()).toList()));
+  }
   Future<void> updateProfile(UserProfile updated) async {
     profile = updated;
     final prefs = await SharedPreferences.getInstance();
