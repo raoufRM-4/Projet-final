@@ -10,9 +10,11 @@ class StorageService extends ChangeNotifier {
   static const String _keyProfile = "vita_profile";
   static const String _keyArticles = "vita_articles";
   static const String _keyMetrics = "vita_metrics";
+  static const String _keyMessages = "vita_messages";
   UserProfile profile =UserProfile();
   List<Article> articles = [];
   List<HealthMetric> metrics = [];
+  List<ChatMessage> messages = [];
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final profileStr = prefs.getString(_keyProfile);
@@ -48,9 +50,47 @@ class StorageService extends ChangeNotifier {
       articles = _defaultArticles();
       await _saveArticles();
     }
-
+    final messagesStr = prefs.getString(_keyMessages);
+    if (messagesStr != null) {
+      final decoded = jsonDecode(messagesStr) as List;
+      messages = decoded.map((e) => ChatMessage.fromJson(e)).toList();
+    } else {
+      messages = [
+        ChatMessage(
+          id: 'm1',
+          text: 'Bonjour ${profile.name} 👋 Je suis Coach Vita. Comment puis-je vous aider aujourd\'hui ?',
+          isUser: false,
+          timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
+        ),
+      ];
+      await _saveMessages();
+    }
     notifyListeners();
   }
+  Future<void> addChatMessage(ChatMessage msg) async {
+    messages.add(msg);
+    await _saveMessages();
+    notifyListeners();
+  }
+
+  Future<void> clearChat() async {
+    messages = [
+      ChatMessage(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text: 'Bonjour ${profile.name} 👋 Je suis Coach Vita. Comment puis-je vous aider aujourd\'hui ?',
+        isUser: false,
+        timestamp: DateTime.now(),
+      ),
+    ];
+    await _saveMessages();
+    notifyListeners();
+  }
+
+  Future<void> _saveMessages() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyMessages, jsonEncode(messages.map((e) => e.toJson()).toList()));
+  }
+  
   Future<void> addMetric(HealthMetric metric) async {
     metrics.add(metric);
     await _saveMetrics();
