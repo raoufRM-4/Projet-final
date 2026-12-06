@@ -43,11 +43,44 @@ return ListenableBuilder(
               brightness: Brightness.dark,
             ),
           ),
-          home: const Scaffold(
-            body: Center(child: Text('Initialisation Vita')),
-          ),
+          home: MainShell(storage:storage),
         );
       },
+    );
+  }
+}
+class MainShell extends StatefulWidget {
+  final StorageService storage;
+
+  const MainShell({super.key, required this.storage});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholders = [
+      const Center(child: Text('Écran Accueil')),
+      const Center(child: Text('Écran Recherche')),
+      const Center(child: Text('Écran Chat')),
+      const Center(child: Text('Écran Profil')),
+    ];
+
+    return Scaffold(
+      body: SafeArea(child: placeholders[_currentIndex]),
+      bottomNavigationBar: CustomBottomNav(
+        currentIndex: _currentIndex,
+        onTabSelected: (index) => setState(() => _currentIndex = index),
+        onAddPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Bouton + cliqué !')),
+          );
+        },
+      ),
     );
   }
 }
